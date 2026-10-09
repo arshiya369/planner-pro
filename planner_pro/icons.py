@@ -46,6 +46,12 @@ def make_icon(kind, color="#e8eef4", size=22, stroke=2.2):
         p.drawLine(QPointF(s * 0.4, m), QPointF(s * 0.6, m))
         p.drawLine(QPointF(s * 0.4, m * 2.1), QPointF(s * 0.4, s - m * 1.3))
         p.drawLine(QPointF(s * 0.6, m * 2.1), QPointF(s * 0.6, s - m * 1.3))
+    elif kind == "close":
+        p.drawLine(QPointF(m * 1.1, m * 1.1), QPointF(s - m * 1.1, s - m * 1.1))
+        p.drawLine(QPointF(s - m * 1.1, m * 1.1), QPointF(m * 1.1, s - m * 1.1))
+    elif kind == "check":
+        p.drawLine(QPointF(s * 0.22, s * 0.52), QPointF(s * 0.42, s * 0.72))
+        p.drawLine(QPointF(s * 0.42, s * 0.72), QPointF(s * 0.78, s * 0.3))
     elif kind == "chevron-left":
         p.drawLine(QPointF(s * 0.6, m), QPointF(s * 0.35, s / 2))
         p.drawLine(QPointF(s * 0.35, s / 2), QPointF(s * 0.6, s - m))

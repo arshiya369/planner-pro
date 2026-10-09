@@ -51,6 +51,14 @@ STRINGS = {
     "field_start": ("Start Time:", "زمان شروع:"),
     "field_end": ("End Time:", "زمان پایان:"),
     "btn_save": ("Save Task", "ثبت فعالیت"),
+    "btn_cancel": ("Cancel", "انصراف"),
+    "title_placeholder": ("What do you need to do?", "چه کاری باید انجام دهید؟"),
+    "err_title_empty": ("Please enter a title", "لطفاً عنوان فعالیت را وارد کنید"),
+    "err_time_order": (
+        "End time must be after start time",
+        "زمان پایان باید بعد از زمان شروع باشد",
+    ),
+    "duration_label": ("Duration", "مدت"),
     "search_dialog_title": ("Search Tasks", "جستجوی فعالیت‌ها"),
     "search_placeholder": (
         "Type part of a task title...",
@@ -79,3 +87,13 @@ def tr(key):
     """Translate `key` into the current language."""
     english, persian = STRINGS[key]
     return persian if language.is_persian() else english
+
+
+def format_duration(minutes):
+    """Human-readable length, e.g. 90 -> "1h 30m" / "1 ساعت و 30 دقیقه"."""
+    hours, mins = divmod(minutes, 60)
+    if language.is_persian():
+        parts = ([f"{hours} ساعت"] if hours else []) + ([f"{mins} دقیقه"] if mins else [])
+        return " و ".join(parts)
+    parts = ([f"{hours}h"] if hours else []) + ([f"{mins}m"] if mins else [])
+    return " ".join(parts)
