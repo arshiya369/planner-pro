@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planner Pro demo</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#0e1318;color:#e8eef4;font:14px 'Segoe UI',Tahoma,sans-serif;display:flex;flex-direction:column}
+header{background:#0b7fd4;color:#fff;font-size:12px;padding:7px 12px;display:flex;justify-content:space-between}header a{color:#fff}
+.top{display:flex;gap:6px;align-items:center;padding:10px;flex-wrap:wrap}.sp{flex:1}
+button,input{font:600 14px 'Segoe UI',Tahoma,sans-serif;color:#e8eef4;background:#22303c;border:1px solid #2e3d4d;border-radius:8px;padding:8px 14px}button{cursor:pointer}button:disabled{color:#4a5a68;background:#182029;cursor:default}button:hover:enabled{border-color:#8fa0b2}
+svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;fill:none;stroke:currentColor;stroke-width:2}
+.tab{background:none;border-color:transparent;color:#8fa0b2;padding:9px 20px}.tab.on{background:#22303c;color:#e8eef4;border-color:#8b5cf6}
+.lang{width:90px}.lang.on,.cal .on{background:#8b5cf6;color:#0e1318}
+main{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column;overflow:auto}
+.daily{flex:1;display:flex;gap:18px}.left{width:390px;flex:none}.right{flex:1;display:flex;flex-direction:column;min-width:0}
+.ban{background:#182029;border:1px solid #2e3d4d;border-inline-start:3px solid #8b5cf6;border-radius:12px;padding:10px;text-align:center;font:700 14px 'Cascadia Code',Consolas,monospace;margin-bottom:10px}
+.right .ban{border-inline-start-color:#f59e0b;color:#f59e0b;text-transform:uppercase}
+.nav{display:flex;gap:8px;margin-bottom:8px;align-items:center}.nav b{flex:1;text-align:center;background:#182029;border-radius:8px;padding:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal i{font-style:normal;text-align:center;color:#a684ff;background:#182029;padding:3px}.cal button{padding:9px 0}
+.list{flex:1;background:#182029;border:1px solid #2e3d4d;border-radius:12px;padding:8px;margin-bottom:10px}
+.item{display:flex;gap:10px;align-items:center;background:#22303c;border:1px solid #2e3d4d;border-radius:8px;padding:14px 8px;margin-bottom:8px;font:16px 'Cascadia Code',Consolas,monospace;cursor:pointer}.item.on{border-color:#8b5cf6}
+input[type=checkbox]{width:18px;height:18px;accent-color:#34d399;padding:0}
+.pri{background:#3a2d63;border-color:#8b5cf6}.del{border-color:#f87171;color:#ffd3d3}
+.week,.month{flex:1;display:grid;grid-template-columns:repeat(7,minmax(105px,1fr));gap:8px}.month{flex:none;grid-auto-rows:64px}
+fieldset{margin:0;min-width:0;border:1px solid #2e3d4d;border-radius:10px;background:#182029;padding:6px;display:flex;flex-direction:column;gap:6px;font-family:'Cascadia Code',Consolas,monospace}legend{color:#8fa0b2;font-size:12px}
+.card{background:#22303c;border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer}.card div{direction:rtl;text-align:right;font-family:Tahoma,sans-serif}.card.done div{text-decoration:line-through;color:#8fa0b2}
+.bar{margin-top:auto;background:#0e1318;border:1px solid #2e3d4d;border-radius:6px;text-align:center;font-size:11px;position:relative;overflow:hidden}.bar s{position:absolute;inset:0 auto 0 0;background:#2dd4bf55}
+.month fieldset{text-align:center;justify-content:center;gap:2px;font-size:12px;cursor:pointer}.big{height:110px;display:flex;align-items:center;justify-content:center;flex:none}
+dialog{background:#121920;color:#e8eef4;border:1px solid #2e3d4d;border-radius:16px;width:min(420px,92vw);padding:18px}dialog::backdrop{background:#0009}dialog input:not([type=checkbox]){width:100%;margin:4px 0 12px}
+#toast{position:fixed;right:12px;bottom:12px;background:#1f1f1f;border-radius:8px;padding:14px 18px;width:300px}
+@media(max-width:760px){.daily{flex-direction:column}.left{width:auto}}
+</style></head><body>
+<header><span id="name"></span><a href="https://github.com/arshiya369/planner-pro/releases/latest">Download for Windows</a></header>
+<div class="top" id="top"></div><main id="view"></main><dialog id="dlg"></dialog><div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`,add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+let fa=false,tab=0,sel=add(new Date(),0),pick=null,tasks;
+try{tasks=JSON.parse(localStorage.getItem('pp2'))}catch(e){}
+if(!Array.isArray(tasks)){tasks=[];let id=0;
+const stat=['08:00','09:30','روش‌های آماری'],ode=['10:00','11:30','معادلات دیفرانسیل'],eco=['10:00','11:30','مبانی علم اقتصاد'],an=['13:30','15:00','مبانی آنالیز ریاضی'],ds=['09:00','13:00','کلاس Data Science'];
+const plan=[[[...stat],eco,an],[stat,ode],[eco,['13:30','15:00','انقلاب اسلامی'],['15:30','17:00','کاربرد اینترنت اشیا']],[ode,an],[ds],[ds],[]];
+for(let i=-35;i<36;i++){const d=add(sel,i);for(const[s,e,t]of plan[d.getDay()])tasks.push({id:++id,day:iso(d),s,e,t,done:i<0&&i>-5})}}
+const T=(en,p)=>fa?p:en,F=(d,o)=>d.toLocaleDateString(fa?'fa-IR-u-ca-persian':'en-US',o),num=d=>+new Intl.DateTimeFormat(fa?'en-US-u-ca-persian':'en-US',{day:'numeric'}).format(d).match(/\d+/)[0];
+const col=d=>(d.getDay()+(fa?1:6))%7,on=d=>tasks.filter(t=>t.day==iso(d)).sort((a,b)=>a.s.localeCompare(b.s)),pct=a=>a.length?Math.floor(a.filter(t=>t.done).length/a.length*100):0,edge=a=>!a.length?'#2e3d4d':`hsl(${pct(a)*1.45} 75% 60%)`;
+const ic=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`,I={list:'M4 6h16M4 12h16M4 18h16',cal:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',globe:'M12 3a9 9 0 100 18 9 9 0 100-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18',find:'M10 4a6 6 0 100 12 6 6 0 100-12M15 15l5 5',plus:'M12 5v14M5 12h14',pen:'M4 20l4-1L19 8l-3-3L5 16z',bin:'M4 7h16M7 7l1 13h8l1-13M9 4h6'};
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function btn(text,fn,cls='',icon){const b=el('button',{type:'button',onclick:fn,className:cls});if(icon)b.innerHTML=ic(I[icon]);b.append(text);return b}
+const go=fn=>()=>{fn();render()};
+function save(){try{localStorage.setItem('pp2',JSON.stringify(tasks))}catch(e){}render()}
+function month(d){let a=d;while(num(a)!=1)a=add(a,-1);const r=[a];for(let x=add(a,1);num(x)!=1;x=add(x,1))r.push(x);return r}
+const title=()=>F(sel,{month:'long',year:'numeric'});
+function daily(){const days=month(sel),cal=el('div',{className:'cal'}),list=el('div',{className:'list'});
+for(let i=0;i<7;i++)cal.append(el('i',{textContent:fa?'ش ی د س چ پ ج'.split(' ')[i]:'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[i]}));
+for(let i=0;i<col(days[0]);i++)cal.append(el('span'));
+days.forEach(d=>cal.append(btn(String(num(d)),go(()=>{sel=d;pick=null}),iso(d)==iso(sel)?'on':'')));
+const cur=on(sel).find(t=>t.id==pick);
+on(sel).forEach(t=>list.append(el('div',{className:'item'+(t.id==pick?' on':''),onclick:go(()=>pick=t.id),ondblclick:()=>form(t)},el('input',{type:'checkbox',checked:t.done,onclick:e=>e.stopPropagation(),onchange(){t.done=this.checked;save()}}),el('bdi',{textContent:`${t.s}-${t.e} — ${t.t}`}))));
+const ed=btn(T('Edit','ویرایش'),()=>form(cur),'','pen'),de=btn(T('Delete','حذف'),()=>ask(cur),'del','bin');ed.disabled=de.disabled=!cur;
+return el('div',{className:'daily'},el('div',{className:'left'},el('div',{className:'ban',textContent:F(sel,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}),el('div',{className:'nav'},btn('‹',go(()=>sel=add(days[0],-1))),el('b',{textContent:title()}),btn('›',go(()=>sel=add(days.at(-1),1)))),cal),
+el('div',{className:'right'},el('div',{className:'ban',textContent:T('Daily Tasks','فعالیت‌های روزانه')}),list,el('div',{className:'nav'},btn(T('Add','افزودن'),()=>form(),'pri','plus'),ed,de)))}
+const navs=(p,n,a,b)=>el('div',{className:'nav'},btn('‹ '+p,go(a)),btn('› '+n,go(b)));
+function week(){const g=el('div',{className:'week'});if(fa)g.dir='rtl';
+for(let i=0;i<7;i++){const d=add(sel,i-col(sel)),a=on(d),f=el('fieldset',{},el('legend',{textContent:F(d,{weekday:fa?'long':'short'})+' '+String(num(d)).padStart(2,0)}));f.style.borderColor=edge(a);
+a.forEach(t=>f.append(el('div',{className:'card'+(t.done?' done':''),onclick(){t.done=!t.done;save()}},el('span',{textContent:(t.done?'● ':'○ ')+t.s+' – '+t.e}),el('div',{textContent:t.t}))));
+const bar=el('div',{className:'bar'},el('s'),pct(a)+'%');bar.firstChild.style.width=pct(a)+'%';f.append(bar);g.append(f)}
+return el('div',{style:'display:contents'},navs(T('Previous Week','هفته قبل'),T('Next Week','هفته بعد'),()=>sel=add(sel,-7),()=>sel=add(sel,7)),g)}
+function monthly(){const days=month(sel),g=el('div',{className:'month'});
+days.forEach(d=>{const a=on(d),f=el('fieldset',{onclick:go(()=>{sel=d;tab=0})},el('legend',{textContent:String(num(d)).padStart(2,0)}),el('b',{textContent:a.length?`${a.filter(t=>t.done).length}/${a.length}`:''}),el('span',{textContent:pct(a)+'%'}));f.style.borderColor=edge(a);g.append(f)});
+return el('div',{style:'display:contents'},el('div',{className:'ban big',textContent:title()}),navs(T('Previous Month','ماه قبل'),T('Next Month','ماه بعد'),()=>sel=add(days[0],-1),()=>sel=add(days.at(-1),1)),g)}
+const dlg=$('#dlg'),open=(...k)=>{dlg.replaceChildren(...k);dlg.showModal()},close=()=>dlg.close();
+function form(t){const n=el('input',{required:true,value:t?.t||'',placeholder:T('What do you need to do?','چه کاری باید انجام دهید؟'),dir:'auto'}),s=el('input',{type:'time',required:true,value:t?.s||'09:00'}),e=el('input',{type:'time',required:true,value:t?.e||'10:00'});e.oninput=()=>e.setCustomValidity('');
+open(el('form',{onsubmit(v){v.preventDefault();e.setCustomValidity(e.value>s.value?'':T('End time must be after start time','زمان پایان باید بعد از شروع باشد'));if(!e.reportValidity())return;const x={t:n.value,s:s.value,e:e.value};t?Object.assign(t,x):tasks.push({...x,id:Date.now(),day:iso(sel),done:false});close();save()}},
+el('h3',{textContent:t?T('Edit Task','ویرایش فعالیت'):T('Add New Task','افزودن فعالیت جدید')}),T('Task Title:','عنوان فعالیت:'),n,T('Start Time:','زمان شروع:'),s,T('End Time:','زمان پایان:'),e,el('div',{className:'nav'},btn(T('Cancel','انصراف'),close),el('button',{className:'pri',textContent:T('Save Task','ثبت فعالیت')}))))}
+function ask(t){open(el('p',{textContent:T('Are you sure you want to delete this task?','آیا از حذف این فعالیت اطمینان دارید؟')}),el('div',{className:'nav'},btn(T('Cancel','انصراف'),close),btn(T('Delete','حذف'),()=>{tasks=tasks.filter(x=>x!=t);close();save()},'del')))}
+function search(){const box=el('div',{style:'max-height:45vh;overflow:auto'}),q=el('input',{placeholder:T('Type part of a task title...','بخشی از عنوان فعالیت را وارد کنید...'),dir:'auto',oninput:show});
+function show(){const r=tasks.filter(t=>t.t.includes(q.value.trim())).sort((a,b)=>b.day.localeCompare(a.day)).slice(0,30);box.replaceChildren(...r.map(t=>el('div',{className:'item',textContent:`${t.day}  ${t.s}-${t.e}  ${t.t}`,onclick(){sel=new Date(t.day+'T12:00');tab=0;pick=t.id;close();render()}})));if(!r.length)box.textContent=T('No matches found','چیزی پیدا نشد')}
+show();open(el('div',{className:'nav'},el('b',{textContent:T('Search Tasks','جستجوی فعالیت‌ها')}),btn('✕',close)),q,box)}
+function render(){$('#name').textContent=T('Planner Pro','برنامه‌ریز حرفه‌ای');
+const globe=el('span');globe.innerHTML=ic(I.globe);
+$('#top').replaceChildren(...[['Daily','روزانه','list'],['Weekly','هفتگی','cal'],['Monthly','ماهانه','cal']].map((x,i)=>btn(T(x[0],x[1]),go(()=>tab=i),'tab'+(i==tab?' on':''),x[2])),el('span',{className:'sp'}),globe,btn('',search,'','find'),btn('English',go(()=>fa=false),'lang'+(fa?'':' on')),btn('فارسی',go(()=>fa=true),'lang'+(fa?' on':'')));
+$('#view').replaceChildren([daily,week,monthly][tab]())}
+render();
+const next=on(sel)[0];if(next){const t=$('#toast');t.hidden=false;t.append(el('b',{textContent:'Task Reminder'}),el('div',{textContent:`${next.t} — ${next.s}`,dir:'auto'}));setTimeout(()=>t.hidden=true,5000)}
+</script></body></html>
